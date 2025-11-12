@@ -1,12 +1,10 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
+import java.io.*;
+import java.net.*;
+import org.json.*;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.util.*;
 
-/**
- *
- * @author LENOVO
- */
 public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
 
     /**
@@ -14,7 +12,46 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
      */
     public aplikasiCekCuacaFrame() {
         initComponents();
+        
+        cmbFavorit.removeAllItems();
+        cmbFavorit.addItem("-- Pilih Kota Favorit --");
+        
+        DefaultTableModel model = new DefaultTableModel();
+        model.addColumn("Kota");
+        model.addColumn("Suhu (°C)");
+        model.addColumn("Kondisi");
+        tblRiwayat.setModel(model);
+        
+        muatFavorit();
     }
+    private void muatFavorit() {
+        File file = new File("favorit.txt");
+        if (file.exists()) {
+            try (BufferedReader br = new BufferedReader(new FileReader(file))) {
+                cmbFavorit.removeAllItems();
+                cmbFavorit.addItem("-- Pilih Kota Favorit --");
+                String line;
+                while ((line = br.readLine()) != null) {
+                    if (!line.trim().isEmpty()) {
+                        cmbFavorit.addItem(line.trim());
+                    }
+                }
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, "Gagal memuat daftar favorit: " + e.getMessage());
+            }
+        }
+    }
+
+    private void simpanFavorit() {
+        try (FileWriter fw = new FileWriter("favorit.txt")) {
+            for (int i = 1; i < cmbFavorit.getItemCount(); i++) {
+                fw.write(cmbFavorit.getItemAt(i) + "\n");
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan daftar favorit: " + e.getMessage());
+        }
+    }
+
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -32,7 +69,7 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
         txtKota = new javax.swing.JTextField();
         btnCek = new javax.swing.JButton();
         lblFavorit = new javax.swing.JLabel();
-        cbFavorit = new javax.swing.JComboBox<>();
+        cmbFavorit = new javax.swing.JComboBox<>();
         btnSimpanFavorit = new javax.swing.JButton();
         lblHasil = new javax.swing.JLabel();
         lblGambar = new javax.swing.JLabel();
@@ -52,12 +89,27 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
         lblKota.setText("Masukkan Kota:");
 
         btnCek.setText("Cek Cuaca");
+        btnCek.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCekActionPerformed(evt);
+            }
+        });
 
         lblFavorit.setText("Pilih Favorit:");
 
-        cbFavorit.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbFavorit.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbFavorit.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                cmbFavoritItemStateChanged(evt);
+            }
+        });
 
         btnSimpanFavorit.setText("Simpan Ke Favorit");
+        btnSimpanFavorit.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSimpanFavoritActionPerformed(evt);
+            }
+        });
 
         tblRiwayat.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -73,8 +125,18 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
         scrollTabel.setViewportView(tblRiwayat);
 
         btnMuatCSV.setText("Muat data dari CSV");
+        btnMuatCSV.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnMuatCSVActionPerformed(evt);
+            }
+        });
 
         btnSimpanCSV.setText("Simpan data ke CSV");
+        btnSimpanCSV.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnSimpanCSVActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -102,7 +164,7 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
                                 .addGap(61, 61, 61)
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                     .addComponent(txtKota)
-                                    .addComponent(cbFavorit, 0, 160, Short.MAX_VALUE))
+                                    .addComponent(cmbFavorit, 0, 160, Short.MAX_VALUE))
                                 .addGap(55, 55, 55)
                                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(btnCek)
@@ -119,7 +181,7 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
                     .addComponent(btnCek))
                 .addGap(27, 27, 27)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(cbFavorit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbFavorit, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnSimpanFavorit)
                     .addComponent(lblFavorit))
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -142,6 +204,123 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
+
+    private void btnCekActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCekActionPerformed
+        String apiKey = "";
+        try {
+            Properties props = new Properties();
+            File file = new File("config.properties");
+            if (file.exists()) {
+                props.load(new FileInputStream(file));
+                apiKey = props.getProperty("API_KEY", "");
+            } else {
+                JOptionPane.showMessageDialog(this, 
+                    "File config.properties tidak ditemukan!\n"+
+                    "Pastikan file tersebut ada di folder proyek.\n"+
+                    "Atau Anda bisa ke config-example.properties lalu ubah nama file menjadi 'config.properties' dan isi API_KEY Anda di sana.",
+                    "Konfigurasi Hilang", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, 
+                "Gagal membaca API key: " + e.getMessage(), 
+                "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        String kota = txtKota.getText().trim();
+
+        if (kota.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Masukkan nama kota terlebih dahulu!");
+            return;
+        }
+
+        try {
+            String urlStr = "https://api.openweathermap.org/data/2.5/weather?q=" + kota + "&appid=" + apiKey + "&units=metric&lang=id";
+            URL url = new URL(urlStr);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+
+            BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+            StringBuilder response = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) response.append(line);
+            reader.close();
+
+            JSONObject obj = new JSONObject(response.toString());
+            JSONObject main = obj.getJSONObject("main");
+            JSONArray weatherArr = obj.getJSONArray("weather");
+            JSONObject weather = weatherArr.getJSONObject(0);
+
+            double suhu = main.getDouble("temp");
+            String kondisi = weather.getString("description");
+
+            lblHasil.setText("Suhu: " + suhu + "°C | Kondisi: " + kondisi);
+
+
+            if (kondisi.contains("hujan")) {
+                lblGambar.setIcon(new ImageIcon(getClass().getResource("/img/rain.png")));
+            } else if (kondisi.contains("awan")) {
+                lblGambar.setIcon(new ImageIcon(getClass().getResource("/img/cloudy.png")));
+            } else {
+                lblGambar.setIcon(new ImageIcon(getClass().getResource("/img/sunny.png")));
+            }
+
+
+            DefaultTableModel model = (DefaultTableModel) tblRiwayat.getModel();
+            model.addRow(new Object[]{kota, suhu, kondisi});
+
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal mengambil data cuaca: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnCekActionPerformed
+
+    private void btnSimpanFavoritActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanFavoritActionPerformed
+    String kota = txtKota.getText().trim();
+    if (!kota.isEmpty() && ((DefaultComboBoxModel<String>)cmbFavorit.getModel()).getIndexOf(kota) == -1) {
+        cmbFavorit.addItem(kota);
+        simpanFavorit();
+        JOptionPane.showMessageDialog(this, "Kota ditambahkan ke favorit!");
+    }
+    }//GEN-LAST:event_btnSimpanFavoritActionPerformed
+
+    private void cmbFavoritItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_cmbFavoritItemStateChanged
+        if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
+            txtKota.setText(cmbFavorit.getSelectedItem().toString());
+        }
+        if (evt.getStateChange() == java.awt.event.ItemEvent.SELECTED) {
+            if (cmbFavorit.getSelectedIndex() > 0) {
+                txtKota.setText(cmbFavorit.getSelectedItem().toString());
+            } else {
+                txtKota.setText("");
+            }
+        }
+    }//GEN-LAST:event_cmbFavoritItemStateChanged
+
+    private void btnSimpanCSVActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimpanCSVActionPerformed
+        try (FileWriter fw = new FileWriter("data_cuaca.csv")) {
+            DefaultTableModel model = (DefaultTableModel) tblRiwayat.getModel();
+            for (int i = 0; i < model.getRowCount(); i++) {
+                fw.append(model.getValueAt(i, 0) + "," + model.getValueAt(i, 1) + "," + model.getValueAt(i, 2) + "\n");
+            }
+            JOptionPane.showMessageDialog(this, "Data berhasil disimpan ke CSV!");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal menyimpan CSV: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnSimpanCSVActionPerformed
+
+    private void btnMuatCSVActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMuatCSVActionPerformed
+        try (BufferedReader br = new BufferedReader(new FileReader("data_cuaca.csv"))) {
+            DefaultTableModel model = (DefaultTableModel) tblRiwayat.getModel();
+            model.setRowCount(0);
+            String line;
+            while ((line = br.readLine()) != null) {
+                model.addRow(line.split(","));
+            }
+            JOptionPane.showMessageDialog(this, "Data berhasil dimuat dari CSV!");
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat CSV: " + e.getMessage());
+        }
+    }//GEN-LAST:event_btnMuatCSVActionPerformed
 
     /**
      * @param args the command line arguments
@@ -183,7 +362,7 @@ public class aplikasiCekCuacaFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnMuatCSV;
     private javax.swing.JButton btnSimpanCSV;
     private javax.swing.JButton btnSimpanFavorit;
-    private javax.swing.JComboBox<String> cbFavorit;
+    private javax.swing.JComboBox<String> cmbFavorit;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JLabel lblFavorit;
